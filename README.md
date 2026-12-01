@@ -1,37 +1,53 @@
-# FreeCodeCamp - Building LLMs from Scratch
+# LLM from Scratch
 
-## Google Colab for those who don't have a GPU: https://colab.research.google.com/drive/1_7TNpEEl8xjHlr9JzKbK5AuDKXwAkHqj?usp=sharing
+A learning project on how GPT-style language models work, from basic PyTorch operations to a small character-level Transformer that generates text. It is based on freeCodeCamp course material.
 
-Dependencies (assuming windows): `pip install pylzma numpy ipykernel jupyter torch --index-url https://download.pytorch.org/whl/cu118`
+## Files
 
-If you don't have an NVIDIA GPU, then the `device` parameter will default to `'cpu'` since `device = 'cuda' if torch.cuda.is_available() else 'cpu'`. If device is defaulting to `'cpu'` that is fine, you will just experience slower runtimes.
+| File | Purpose |
+|---|---|
+| `torch-examples.ipynb` | Short PyTorch examples: tensors, softmax, embeddings, matrix multiplication |
+| `bigram.ipynb` | A simple bigram language model used as a starting point |
+| `v1.ipynb` | The character-level GPT-style model: training, saving and text generation |
+| `data-extract.py` | Samples OpenWebText archives into train and validation text files |
+| `vocab.txt` | Characters used to build the GPT model's vocabulary |
+| `wizard_of_oz.txt` | Small text dataset used for training |
 
-## All the links you should need are in this repo. I will add detailed explanations as questions and issues are posted.
+## How the model works
 
-## Visual Studio 2022 (for lzma compression algo) - https://visualstudio.microsoft.com/downloads/
+1. Each character is converted to an integer token.
+2. Token and position embeddings represent each character and its place in the sequence.
+3. Transformer blocks apply causal multi-head self-attention and a feed-forward network, with pre-layer normalization and residual connections.
+4. The model is trained to predict the next character using cross-entropy loss.
+5. New text is sampled one character at a time using temperature and top-k.
 
-## OpenWebText Download
-- https://skylion007.github.io/OpenWebTextCorpus/
-- if this doesn't work, default to the wizard of oz mini dataset for training / validation
+## Model settings (`v1.ipynb`)
 
-## Socials
-Twitter / X - https://twitter.com/elliotarledge
+| Setting | Value |
+|---|---|
+| Context length | 64 characters |
+| Batch size | 32 |
+| Embedding size | 128 |
+| Attention heads | 4 |
+| Transformer layers | 3 |
+| Dropout | 0.1 |
+| Training steps | 500 |
+| Optimizer | AdamW with warmup and cosine decay |
+| Training text | First 50,000 characters of the dataset, split 90/10 |
 
-My YouTube Channel - https://www.youtube.com/channel/UCjlt_l6MIdxi4KoxuMjhYxg
+## Run it
 
-How to SSH from Mac to Windows - https://www.youtube.com/watch?v=7hBeAb6WyIg&t=
+```bash
+git clone https://github.com/Yashmaheshwari0502/LLM-from-Scratch.git
+cd LLM-from-Scratch
+pip install torch numpy notebook
+jupyter notebook v1.ipynb
+```
 
-How to Setup Jupyter Notebooks in 5 minutes or less - https://www.youtube.com/watch?v=eLmweqU5VBA&t=
+Run the cells in order. The GPT notebook uses CUDA, Apple MPS or the CPU, whichever is available. Training saves the model as `model-01.pkl`.
 
-Linkedin - https://www.linkedin.com/in/elliot-arledge-a392b7243/
+`data-extract.py` is optional. It needs the packages in `requirements.txt` and a local `openwebtext` folder, and it overwrites `vocab.txt`.
 
-Join My Discord Server - https://discord.gg/pV7ByF9VNm
+## Limitations
 
-Schedule a 1-on-1: https://calendly.com/elliot-ayxc/60min
-
-## Research Papers:
-Attention is All You Need - https://arxiv.org/pdf/1706.03762.pdf
-
-A Survey of LLMs - https://arxiv.org/pdf/2303.18223.pdf
-
-QLoRA: Efficient Finetuning of Quantized LLMs - https://arxiv.org/pdf/2305.14314.pdf
+This is a small model for learning. It trains briefly on a small amount of text, so do not expect consistently coherent output.
