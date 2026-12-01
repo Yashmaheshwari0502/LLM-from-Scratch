@@ -6,8 +6,8 @@ A learning project on how GPT-style language models work, from basic PyTorch ope
 
 | File | Purpose |
 |---|---|
-| `torch-examples.ipynb` | Short PyTorch examples: tensors, softmax, embeddings, matrix multiplication |
-| `bigram.ipynb` | A simple bigram language model used as a starting point |
+| `torch-examples.ipynb` | Short PyTorch examples. One saved cell ends in an `IndexError`, so run cells individually |
+| `bigram.ipynb` | A bigram baseline: predicts the next character from the current one only |
 | `v1.ipynb` | The character-level GPT-style model: training, saving and text generation |
 | `data-extract.py` | Samples OpenWebText archives into train and validation text files |
 | `vocab.txt` | Characters used to build the GPT model's vocabulary |
@@ -40,6 +40,8 @@ A learning project on how GPT-style language models work, from basic PyTorch ope
 ```bash
 git clone https://github.com/Yashmaheshwari0502/LLM-from-Scratch.git
 cd LLM-from-Scratch
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install torch numpy notebook
 jupyter notebook v1.ipynb
 ```
@@ -48,6 +50,17 @@ Run the cells in order. The GPT notebook uses CUDA, Apple MPS or the CPU, whiche
 
 `data-extract.py` is optional. It needs the packages in `requirements.txt` and a local `openwebtext` folder, and it overwrites `vocab.txt`.
 
+## Results
+
+One run of `v1.ipynb` with PyTorch 2.15 on Apple MPS took about 35 seconds. The model has 1,308,288 parameters. Results vary between runs.
+
+| Step | Train loss | Validation loss |
+|---|---|---|
+| 0 | 8.6171 | 8.6241 |
+| 100 | 3.5098 | 3.4731 |
+| 250 | 2.5141 | 2.4803 |
+| 450 | 2.4025 | 2.3830 |
+
 ## Limitations
 
-This is a small model for learning. It trains briefly on a small amount of text, so do not expect consistently coherent output.
+After 500 steps the model has picked up spacing, punctuation and some short words, but most of its output is not real English. The vocabulary in `vocab.txt` is also much larger than this dataset needs. More steps and more text are the natural next things to try.
